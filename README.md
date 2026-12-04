@@ -12,7 +12,7 @@
   <a href="https://github.com/gigabytegrove/react-health-ha/stargazers"><img alt="GitHub stars" src="https://img.shields.io/badge/GitHub-Stars-181717?logo=github"></a>
   <a href="https://github.com/gigabytegrove/react-health-ha/forks"><img alt="GitHub forks" src="https://img.shields.io/badge/GitHub-Forks-181717?logo=github"></a>
   <a href="https://github.com/gigabytegrove/react-health-ha/issues"><img alt="GitHub issues" src="https://img.shields.io/badge/GitHub-Issues-181717?logo=github"></a>
-  <a href="https://github.com/gigabytegrove/react-health-ha/releases"><img alt="Test version 0.1.2" src="https://img.shields.io/badge/Test%20version-0.1.2-orange"></a>
+  <a href="https://github.com/gigabytegrove/react-health-ha/releases"><img alt="Release v0.2" src="https://img.shields.io/badge/Release-v0.2-blue"></a>
   <a href="https://paypal.me/gigabytegrove"><img alt="Support on PayPal" src="https://img.shields.io/badge/Support-PayPal-0070BA?logo=paypal&logoColor=white"></a>
 </p>
 
@@ -38,7 +38,7 @@
 
 ## Current version
 
-Version 0.1.2 bundles native therapy sensors, plain-English AHI
+Version v0.2 (package version 0.2.0) bundles native therapy sensors, plain-English AHI
 reading bands, readable report dates, duration formatting, a
 Home Assistant-themed dashboard card and reminder blueprints.
 
@@ -46,7 +46,7 @@ The medical disclaimer is permanent and must be acknowledged
 during account setup. Existing users receive a notice through
 Home Assistant.
 
-This is an experimental prerelease for informational monitoring.
+This is a regular software release for informational monitoring, not a clinically validated medical product. Measurement scaling and broader model compatibility remain under development.
 
 ## What can I use it for?
 
@@ -139,7 +139,7 @@ The card is bundled with the integration and inherits the active
 Home Assistant theme. No separate card download is required.
 
 If automatic card loading is unavailable, register
-`/react_health/frontend/therapy-card.js?v=0.1.2` as a JavaScript
+`/react_health/frontend/therapy-card.js?v=0.2.0` as a JavaScript
 Module under Settings > Dashboards > Resources.
 
 The custom card type is `custom:react-health-therapy-card`.
@@ -198,6 +198,7 @@ Download diagnostics from the integration entry menu in Home Assistant if the in
 
 ## Documentation
 
+- [Release v0.2](docs/releases/v0.2.md) — release notes and known limitations.
 - [Changelog](CHANGELOG.md) — version history and release limitations.
 - [APK research findings](docs/APK-FINDINGS.md) — static application evidence and next qualification steps.
 

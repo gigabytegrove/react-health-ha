@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 (v0.2) - 2026-12-04
+
+Promotes the approved 0.1.2 implementation to the first regular release. Includes all bundled therapy sensors, the native-themed dashboard card, reminder blueprints and the permanent medical disclaimer. Existing account configuration and entity IDs are retained. Measurement and model limitations remain unchanged.
+
+See [release notes](docs/releases/v0.2.md).
+
 ## 0.1.2 - 2026-12-04
 
 - Added permanent medical disclaimer and setup acknowledgment.

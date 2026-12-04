@@ -47,7 +47,7 @@ async def async_setup_resources(hass):
     ])
 
     try:
-        add_extra_js_url(hass, CARD_URL + "?v=0.1.2")
+        add_extra_js_url(hass, CARD_URL + "?v=0.2.0")
 
     except KeyError:
         _LOGGER.warning(

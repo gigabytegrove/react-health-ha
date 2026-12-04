@@ -308,7 +308,7 @@ class Client:
         request = Request(url, method="GET", headers={
             "Authorization": "Bearer " + token,
             "Accept": "application/json",
-            "User-Agent": "ReactHealthHA/0.1.2",
+            "User-Agent": "ReactHealthHA/0.2.0",
         })
         try:
             if self._opener is None:
