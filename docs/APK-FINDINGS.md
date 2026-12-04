@@ -32,6 +32,18 @@ App-specific class/file evidence:
 
 Potential metrics (names only, no verified wire format): `UsageTime`, `usageTime`, `AvgLeak`, `avgLeak`, `AvgPressure`, `avgPressure`, `avgPressureEpap`, `avgPressureIpap`, `ahiEc`, `reraIndex`, `leakTime`, `reportDate`, `deviceId`, `serialNumber`, `reportId`. App display strings include `Avg Leak (L/min)` and `Avg Pressure (cmH2O)`; these do not establish the raw API scale or units. Multiple report versions and local QR-derived records indicate parsing must be validated before exposing clinical measurements.
 
+## Live qualification — 2026-12-04
+
+Account-owner testing of 0.1.0 on Home Assistant Container confirmed installation of pycognito 2024.5.1 and successful Cognito SRP sign-in, with ID, access and refresh tokens returned. Both candidate GET routes, `/devices` and `/reports`, returned HTTP 403 with both ID and access bearer tokens. A subsequent ID-token diagnostic identified `ForbiddenException` and the response message `Forbidden`, with API Gateway request identifiers present.
+
+AWS documents several causes of this response, including invalid/missing API key, disabled default execute-api endpoint and incorrect stage. The response does not prove which applies here: https://repost.aws/knowledge-center/api-gateway-troubleshoot-403-forbidden
+
+Reinspection of the original XAPK confirmed that its only architecture-specific application binary is ARMv7 (32-bit); no ARM64 application split is included. The Flutter asset directory contains no standalone environment configuration file. The compiled snapshot contains both `/devices` and `/devices/`, the `EnvironmentConfig`, `ReportServer` and `TokenInterceptor` symbols, and an additional URL literal `https://bca4wi2iei.execute-api.us-east-1.amazonaws.com/Prod/2`. The relationship between the latter address and the report/device call sites remains unproven. The existence of generic API-key symbols alone is not evidence that these routes require an API key.
+
+The vendor's current mobile application privacy policy confirms that registered users can synchronize therapy usage from the cloud: https://rhcinfo.reacthealth.com/RHPlusPrivacyPolicyv3.html. No documented public patient-app API contract was located.
+
+**Outstanding blocker:** recover the actual production endpoint and read-only request contract. The available environment lacks a compatible Flutter ARMv7 snapshot analyzer and direct vendor connectivity. No additional authenticated requests were made. Do not switch to speculative hosts, redistribute embedded credentials, or publish therapy sensor mappings before the contract is verified. Do not require phone traffic capture for this investigation.
+
 ## Verification needed
 
 Use the account owner's ordinary login and a populated account. Confirm whether the candidate routes return JSON, whether the report data is available independently of QR scans, how the server handles dates and pagination, and which token type is appropriate. If the first probe fails, investigate the actual request contract through static analysis or authorized observation of the owner's app traffic; do not brute-force routes or bypass authentication. Do not collect other accounts' data. A report date does not establish live machine activity.
