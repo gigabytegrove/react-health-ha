@@ -38,11 +38,17 @@ Account-owner testing of 0.1.0 on Home Assistant Container confirmed installatio
 
 AWS documents several causes of this response, including invalid/missing API key, disabled default execute-api endpoint and incorrect stage. The response does not prove which applies here: https://repost.aws/knowledge-center/api-gateway-troubleshoot-403-forbidden
 
-Reinspection of the original XAPK confirmed that its only architecture-specific application binary is ARMv7 (32-bit); no ARM64 application split is included. The Flutter asset directory contains no standalone environment configuration file. The compiled snapshot contains both `/devices` and `/devices/`, the `EnvironmentConfig`, `ReportServer` and `TokenInterceptor` symbols, and an additional URL literal `https://bca4wi2iei.execute-api.us-east-1.amazonaws.com/Prod/2`. The relationship between the latter address and the report/device call sites remains unproven. The existence of generic API-key symbols alone is not evidence that these routes require an API key.
+Reinspection of the original XAPK confirmed that its only architecture-specific application binary is ARMv7 (32-bit); no ARM64 application split is included. The Flutter asset directory contains no standalone environment configuration file. The compiled snapshot contains both `/devices` and `/devices/`, the `EnvironmentConfig`, `ReportServer` and `TokenInterceptor` symbols, and an additional URL literal `https://bca4wi2iei.execute-api.us-east-1.amazonaws.com/Prod/`. The relationship between the latter address and the report/device call sites remains unproven. The existence of generic API-key symbols alone is not evidence that these routes require an API key.
 
 The vendor's current mobile application privacy policy confirms that registered users can synchronize therapy usage from the cloud: https://rhcinfo.reacthealth.com/RHPlusPrivacyPolicyv3.html. No documented public patient-app API contract was located.
 
 **Outstanding blocker:** recover the actual production endpoint and read-only request contract. The available environment lacks a compatible Flutter ARMv7 snapshot analyzer and direct vendor connectivity. No additional authenticated requests were made. Do not switch to speculative hosts, redistribute embedded credentials, or publish therapy sensor mappings before the contract is verified. Do not require phone traffic capture for this investigation.
+
+## Exact URL literal verification — 2026-12-04
+
+The ARM32 OneByteString length word was checked against the original XAPK, not just printable-string output. The primary URL begins at file offset 0x53cf4c. The secondary URL begins at 0x43cedc and ends with `/Prod/`; the following printable `2` is outside the string object. The exact legacy URL begins at 0x42cb74. The literal `/devices/` at 0x46e20c is distinct from `/devices` at 0x583f74. These are confirmed literals, not confirmed callable routes. No credentials were transferred to the secondary host and the production client configuration remains unchanged.
+
+The r2flutter first-party support matrix identifies AArch64 as the actual analysis target (https://github.com/radareorg/r2flutter/blob/main/doc/support.md). The current container cannot resolve GitHub DNS for tool installation. The original APK is ARM32; the matching ARM64 binary has not been retrieved and authenticated request construction is still unresolved.
 
 ## Verification needed
 
