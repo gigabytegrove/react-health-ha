@@ -18,6 +18,9 @@ MARKERS = (
     'ReportApiService', 'DevicesApiService', 'PatientApiService',
     'TokenInterceptor', 'getDevices', 'getReports', 'getDailyStats',
     'apiUrl', 'baseUrl', 'x-api-key',
+    'https://ohgh20rrb9.execute-api.us-east-1.amazonaws.com/prod/v1',
+    'https://bca4wi2iei.execute-api.us-east-1.amazonaws.com/Prod/',
+    'https://3b2go.com/api/patient',
 )
 
 
