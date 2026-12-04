@@ -1,0 +1,45 @@
+blueprint:
+  name: React Health - Bedtime reminder
+  description: >
+    Remind the user when a reliable local binary sensor indicates
+    the CPAP is not running at their scheduled bedtime.
+    Informational only. Always consult your physician.
+  domain: automation
+  input:
+    activity_sensor:
+      name: CPAP activity sensor
+      description: A calibrated binary sensor indicating machine operation.
+      selector:
+        entity:
+          filter:
+            - domain: binary_sensor
+    reminder_time:
+      name: Reminder time
+      default: "22:30:00"
+      selector:
+        time: {}
+    notification_actions:
+      name: Notification actions
+      default:
+        - action: persistent_notification.create
+          data:
+            title: CPAP bedtime reminder
+            message: >
+              Your bedtime reminder is due and the activity sensor
+              indicates your CPAP is not running. Follow your
+              prescribed treatment. Always consult your physician.
+      selector:
+        action: {}
+
+triggers:
+  - trigger: time
+    at: !input reminder_time
+
+conditions:
+  - condition: state
+    entity_id: !input activity_sensor
+    state: "off"
+
+actions: !input notification_actions
+
+mode: single

@@ -34,12 +34,13 @@ DATE_KEYS = (
 )
 
 RAW_FIELDS = {
+    "duration_minutes": ("treat_minutes",),
     "ahi": ("ahi", "AHI"),
     "usage": ("usageTime", "UsageTime", "usage_time"),
     "leak": ("avgLeak", "AvgLeak", "avg_leak"),
-    "pressure": ("avgPressure", "AvgPressure", "avg_pressure"),
-    "ipap": ("avgPressureIpap", "AvgPressureIpap", "avg_pressure_ipap"),
-    "epap": ("avgPressureEpap", "AvgPressureEpap", "avg_pressure_epap"),
+    "pressure": ("avgPressure", "AvgPressure", "avg_pressure", "avg_treat_p"),
+    "ipap": ("avgPressureIpap", "AvgPressureIpap", "avg_pressure_ipap", "avg_ipap"),
+    "epap": ("avgPressureEpap", "AvgPressureEpap", "avg_pressure_epap", "avg_epap"),
     "rera": ("reraIndex", "rera_index"),
 }
 
@@ -307,7 +308,7 @@ class Client:
         request = Request(url, method="GET", headers={
             "Authorization": "Bearer " + token,
             "Accept": "application/json",
-            "User-Agent": "ReactHealthHA/0.1.1",
+            "User-Agent": "ReactHealthHA/0.1.2",
         })
         try:
             if self._opener is None:

@@ -1,0 +1,73 @@
+blueprint:
+  name: React Health - Missing therapy report
+  description: >
+    Remind the user when a recent therapy report has not arrived.
+    Missing reports can indicate delayed synchronization, not missed
+    therapy. This is not a medical alarm.
+  domain: automation
+  input:
+    report_date:
+      name: Native therapy report date sensor
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+              device_class: date
+    report_status:
+      name: Reports endpoint status
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+    last_check:
+      name: Last API check
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+              device_class: timestamp
+    reminder_time:
+      name: Report check time
+      default: "12:00:00"
+      selector:
+        time: {}
+    notification_actions:
+      name: Notification actions
+      default:
+        - action: persistent_notification.create
+          data:
+            title: CPAP report reminder
+            message: >
+              A recent therapy report has not arrived.
+              If you used your CPAP, check its synchronization.
+              Follow your prescribed therapy and always consult
+              your physician.
+      selector:
+        action: {}
+
+variables:
+  report_entity: !input report_date
+  status_entity: !input report_status
+  checked_entity: !input last_check
+
+triggers:
+  - trigger: time
+    at: !input reminder_time
+
+conditions:
+  - condition: template
+    value_template: >
+      {% set report = strptime(states(report_entity), '%Y-%m-%d', none) %}
+      {% set checked = as_timestamp(states(checked_entity), none) %}
+      {{
+        report is not none
+        and checked is not none
+        and states(status_entity) == '200'
+        and state_attr(status_entity, 'outcome') == 'json_received'
+        and 0 <= (as_timestamp(now()) - checked) <= 7200
+        and report.date() < (now().date() - timedelta(days=1))
+      }}
+
+actions: !input notification_actions
+
+mode: single

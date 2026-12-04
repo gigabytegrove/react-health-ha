@@ -12,25 +12,41 @@
   <a href="https://github.com/gigabytegrove/react-health-ha/stargazers"><img alt="GitHub stars" src="https://img.shields.io/badge/GitHub-Stars-181717?logo=github"></a>
   <a href="https://github.com/gigabytegrove/react-health-ha/forks"><img alt="GitHub forks" src="https://img.shields.io/badge/GitHub-Forks-181717?logo=github"></a>
   <a href="https://github.com/gigabytegrove/react-health-ha/issues"><img alt="GitHub issues" src="https://img.shields.io/badge/GitHub-Issues-181717?logo=github"></a>
-  <a href="https://github.com/gigabytegrove/react-health-ha/releases"><img alt="Test version 0.1.1" src="https://img.shields.io/badge/Test%20version-0.1.1-orange"></a>
+  <a href="https://github.com/gigabytegrove/react-health-ha/releases"><img alt="Test version 0.1.2" src="https://img.shields.io/badge/Test%20version-0.1.2-orange"></a>
   <a href="https://paypal.me/gigabytegrove"><img alt="Support on PayPal" src="https://img.shields.io/badge/Support-PayPal-0070BA?logo=paypal&logoColor=white"></a>
 </p>
 
 **Useful links:** [Install](#installation-and-updates) · [Supported devices](#supported-devices) · [Changelog](CHANGELOG.md) · [Releases](https://github.com/gigabytegrove/react-health-ha/releases) · [Report a problem](https://github.com/gigabytegrove/react-health-ha/issues) · [Source code](https://github.com/gigabytegrove/react-health-ha) · [Support development](https://paypal.me/gigabytegrove)
 
-> **Before you begin:** React Health for Home Assistant is an independent Gigabyte Grove project. Version 0.1.1 provides read-only cloud report retrieval and experimental therapy sensors. It is not intended for clinical decisions or safety-critical monitoring.
+> **IMPORTANT MEDICAL DISCLAIMER**
+>
+> React Health for Home Assistant is intended solely for informational and personal monitoring purposes.
+>
+> This application does not and will never replace a licensed physician, sleep specialist, respiratory therapist or other qualified healthcare professional.
+>
+> The measurements, classifications, summaries and notifications provided by this application do not constitute medical advice, diagnosis or treatment recommendations.
+>
+> Always consult your physician regarding your readings, symptoms, equipment settings and prescribed treatment. Never change prescribed therapy settings, discontinue treatment or delay seeking medical attention based on information provided by this application.
+>
+> Data may be incomplete, delayed, inaccurate or unavailable. A low AHI reading does not guarantee effective treatment or establish that a medical condition is controlled.
+>
+> This application is not a medical device, emergency monitoring system or substitute for professional medical care. Do not rely on it for medical alarms or safety-critical decisions.
+>
+> If you are experiencing a medical emergency, seek immediate medical assistance.
+>
+> [Full medical disclaimer](docs/MEDICAL-DISCLAIMER.md)
 
 ## Current version
 
-**0.1.1** introduces working React Health cloud device and
-therapy report retrieval.
+Version 0.1.2 bundles native therapy sensors, plain-English AHI
+reading bands, readable report dates, duration formatting, a
+Home Assistant-themed dashboard card and reminder blueprints.
 
-Account authentication, device retrieval, full report synchronization,
-Home Assistant installation and entity registration have been
-successfully tested against a live account.
+The medical disclaimer is permanent and must be acknowledged
+during account setup. Existing users receive a notice through
+Home Assistant.
 
-The repository remains private during development. This version is
-distributed as a prerelease.
+This is an experimental prerelease for informational monitoring.
 
 ## What can I use it for?
 
@@ -43,20 +59,16 @@ remain under development.
 
 ## Features
 
-- Home Assistant UI configuration using a React Health Plus account.
-- AWS Cognito SRP authentication and automatic token renewal.
-- Verified ID-token authorization.
-- Read-only registered device and therapy report retrieval.
-- Full report synchronization.
-- Hourly cloud polling.
-- Fifteen Home Assistant entity definitions.
-- Latest report date and experimental AHI measurements.
-- Redacted diagnostics and standalone API probe.
-- Existing configuration entry compatibility.
-- React Health branding.
-
-Google and Apple sign-in, MFA and other account challenges are not
-currently supported.
+- Read-only cloud retrieval and hourly polling.
+- Automatic Cognito ID-token authentication and renewal.
+- Plain-English AHI reading bands and therapy summaries.
+- Therapy duration formatted as hours and minutes.
+- Therapy report dates formatted as MM-DD-YYYY.
+- Native numeric duration and date sensors for automations.
+- Bundled Home Assistant-themed dashboard card.
+- Bundled, configurable reminder blueprints.
+- Permanent medical disclaimer and acknowledgment.
+- Redacted diagnostics and existing entity ID compatibility.
 
 ## Requirements
 
@@ -95,42 +107,59 @@ Home Assistant is intended to install the pinned `pycognito==2024.5.1` dependenc
 
 ## Setup
 
-1. Open **Settings > Devices & services > Add integration**.
-2. Search for **React Health**.
-3. Enter your React Health Plus email and password.
-4. Use the ID token authentication setting.
-5. Submit the form and open the registered device.
+1. Open Settings > Devices & services > Add integration.
+2. Select React Health.
+3. Read and acknowledge the medical disclaimer.
+4. Enter your React Health Plus email and password.
+5. Open the registered device.
 
-Existing installations retain their account configuration and
-automatically use ID-token authentication.
-
-No changes to configuration.yaml are required.
+Existing users can acknowledge the disclaimer through Configure
+on the integration entry. Existing therapy sensors remain operational.
 
 ## Home Assistant entities
 
-| Entity | Default status |
-| --- | --- |
-| Registered devices | Enabled |
-| Retrieved reports | Enabled |
-| Latest retrieved report date | Enabled |
-| Latest reported AHI (raw) | Enabled |
-| Minimum retrieved AHI (raw) | Enabled |
-| Maximum retrieved AHI (raw) | Enabled |
-| Devices endpoint status | Enabled |
-| Reports endpoint status | Enabled |
-| Last API check | Enabled |
-| Latest therapy usage (raw) | Disabled |
-| Latest average leak (raw) | Disabled |
-| Latest average pressure (raw) | Disabled |
-| Latest average IPAP (raw) | Disabled |
-| Latest average EPAP (raw) | Disabled |
-| Latest RERA index (raw) | Disabled |
+- Latest reported AHI and informational AHI level.
+- Plain-English therapy summary.
+- Therapy duration in hours and minutes.
+- Last therapy report in MM-DD-YYYY format.
+- Therapy reports available.
+- Lowest and highest retrieved AHI.
+- Permanent medical disclaimer sensor.
+- Numeric duration, native date and technical diagnostic entities.
 
-Raw measurements are not calibrated clinical values. Some fields
-remain unavailable until their vendor mappings and units are verified.
+Machine-reported AHI reading bands are not clinical risk classifications.
+Measurement units and scaling remain subject to vendor validation.
 
-Report counts and AHI ranges describe the returned report collection,
-not necessarily the entire lifetime history of the machine.
+## Dashboard card
+
+After installing the integration, refresh Home Assistant and add
+React Health Therapy Summary from the dashboard card picker.
+
+The card is bundled with the integration and inherits the active
+Home Assistant theme. No separate card download is required.
+
+If automatic card loading is unavailable, register
+`/react_health/frontend/therapy-card.js?v=0.1.2` as a JavaScript
+Module under Settings > Dashboards > Resources.
+
+The custom card type is `custom:react-health-therapy-card`.
+
+Previously installed standalone summary cards are not modified.
+Replace them with the bundled card to receive the permanent
+medical disclaimer and new presentation features.
+
+## Therapy reminders
+
+Two automation blueprints are bundled with the integration.
+
+The bedtime reminder requires a reliable local activity sensor.
+The missing-report reminder checks recent cloud report availability.
+
+No reminder is automatically enabled. Configure the desired blueprint
+through Settings > Automations & scenes > Blueprints.
+
+Cloud reports cannot establish live machine operation or whether
+the user is currently wearing the mask.
 
 ## Supported devices
 
@@ -190,7 +219,7 @@ tokens.
     python -m unittest discover -s tests -v
     python -m compileall -q custom_components tools tests
 
-Version 0.1.1 passed all 20 offline regression tests, live account
+Version 0.1.1 previously passed 20 offline regression tests, live account
 authentication, device retrieval, full report retrieval, installation
 and entity registration.
 

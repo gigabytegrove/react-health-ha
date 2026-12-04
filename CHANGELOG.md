@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.2 - 2026-12-04
+
+- Added permanent medical disclaimer and setup acknowledgment.
+- Added an acknowledgment notice for existing installations.
+- Added plain-English AHI reading bands and therapy summaries.
+- Added readable therapy duration and report date sensors.
+- Moved registered device count into diagnostics.
+- Renamed report count to Therapy reports available.
+- Bundled a native-themed dashboard card.
+- Bundled bedtime and missing-report reminder blueprints.
+- Preserved existing entity IDs and account configuration.
+
+Medical interpretation, measurement units and broader device
+compatibility remain under development. Cloud reports are not
+live machine monitoring. Always consult your physician.
+
 ## 0.1.1 - 2026-12-04
 
 First cloud-qualified prerelease.
