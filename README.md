@@ -12,39 +12,63 @@
   <a href="https://github.com/gigabytegrove/react-health-ha/stargazers"><img alt="GitHub stars" src="https://img.shields.io/badge/GitHub-Stars-181717?logo=github"></a>
   <a href="https://github.com/gigabytegrove/react-health-ha/forks"><img alt="GitHub forks" src="https://img.shields.io/badge/GitHub-Forks-181717?logo=github"></a>
   <a href="https://github.com/gigabytegrove/react-health-ha/issues"><img alt="GitHub issues" src="https://img.shields.io/badge/GitHub-Issues-181717?logo=github"></a>
-  <a href="https://github.com/gigabytegrove/react-health-ha/releases"><img alt="Test version 0.1.0" src="https://img.shields.io/badge/Test%20version-0.1.0-orange"></a>
+  <a href="https://github.com/gigabytegrove/react-health-ha/releases"><img alt="Test version 0.1.1" src="https://img.shields.io/badge/Test%20version-0.1.1-orange"></a>
   <a href="https://paypal.me/gigabytegrove"><img alt="Support on PayPal" src="https://img.shields.io/badge/Support-PayPal-0070BA?logo=paypal&logoColor=white"></a>
 </p>
 
 **Useful links:** [Install](#installation-and-updates) · [Supported devices](#supported-devices) · [Changelog](CHANGELOG.md) · [Releases](https://github.com/gigabytegrove/react-health-ha/releases) · [Report a problem](https://github.com/gigabytegrove/react-health-ha/issues) · [Source code](https://github.com/gigabytegrove/react-health-ha) · [Support development](https://paypal.me/gigabytegrove)
 
-> **Before you begin:** React Health for Home Assistant is an independent Gigabyte Grove project, not an official React Health product. Version **0.1.0** is an API discovery test build. It does not yet provide validated therapy measurements, real-time machine status or treatment controls.
+> **Before you begin:** React Health for Home Assistant is an independent Gigabyte Grove project. Version 0.1.1 provides read-only cloud report retrieval and experimental therapy sensors. It is not intended for clinical decisions or safety-critical monitoring.
 
 ## Current version
 
-**0.1.0** is the initial test version. The repository is private while authentication, API response formats and Home Assistant compatibility are being qualified. Test releases are identified as prereleases on GitHub; version numbers use normal numeric versioning without development suffixes.
+**0.1.1** introduces working React Health cloud device and
+therapy report retrieval.
+
+Account authentication, device retrieval, full report synchronization,
+Home Assistant installation and entity registration have been
+successfully tested against a live account.
+
+The repository remains private during development. This version is
+distributed as a prerelease.
 
 ## What can I use it for?
 
-The long-term purpose is to make supported React Health CPAP and BiPAP therapy reports available as native Home Assistant entities. The current build tests account connectivity and read-only API access before exposing clinical measurements.
+Retrieve therapy reports from your React Health Plus account and
+expose them as native Home Assistant entities.
+
+The integration polls the vendor cloud hourly and does not modify
+machine settings. Measurement scaling and broader device compatibility
+remain under development.
 
 ## Features
 
-- Home Assistant UI configuration using a React Health Plus email/password account.
-- AWS Cognito SRP authentication and token renewal through pycognito.
-- Candidate read-only requests to the device and report endpoints.
-- Hourly cloud polling and three diagnostic entities.
-- Reauthentication through Home Assistant.
-- Redacted structural diagnostics and a standalone API probe.
-- Supplied React Health branding.
+- Home Assistant UI configuration using a React Health Plus account.
+- AWS Cognito SRP authentication and automatic token renewal.
+- Verified ID-token authorization.
+- Read-only registered device and therapy report retrieval.
+- Full report synchronization.
+- Hourly cloud polling.
+- Fifteen Home Assistant entity definitions.
+- Latest report date and experimental AHI measurements.
+- Redacted diagnostics and standalone API probe.
+- Existing configuration entry compatibility.
+- React Health branding.
 
-The API methods, route associations, token choice, query parameters and response schemas remain unverified against a live account. Google/Apple sign-in, MFA and other account challenges are not implemented.
+Google and Apple sign-in, MFA and other account challenges are not
+currently supported.
 
 ## Requirements
 
-- [Home Assistant](https://www.home-assistant.io/) 2026.3 or newer is the intended minimum; actual runtime compatibility has not yet been qualified.
+- Home Assistant 2026.3 or newer is the declared minimum.
 - Your own React Health Plus email/password account.
-- Internet access from Home Assistant to AWS Cognito, the React Health API and the Python package index for dependency installation.
+- Internet connectivity to React Health and AWS Cognito.
+- The pinned pycognito 2024.5.1 dependency, installed automatically
+  by Home Assistant.
+
+Installation and runtime imports have been verified on Home Assistant
+Container. Compatibility across other versions and installation
+types remains to be tested.
 
 ## Installation and updates
 
@@ -67,37 +91,55 @@ For Home Assistant Container, copy into the host directory mounted as `/config`,
 
 ### Python dependency
 
-Home Assistant is intended to install the pinned `pycognito==2024.5.1` dependency from the integration manifest. Do not manually install Python packages inside a normal Home Assistant installation. Dependency installation and the Home Assistant runtime still require qualification.
+Home Assistant is intended to install the pinned `pycognito==2024.5.1` dependency from the integration manifest. Do not manually install Python packages inside a normal Home Assistant installation. The pinned dependency and runtime imports have been verified on Home Assistant Container.
 
 ## Setup
 
-1. Open **Settings → Devices & services → Add integration**.
+1. Open **Settings > Devices & services > Add integration**.
 2. Search for **React Health**.
-3. Enter your own React Health Plus email and password.
-4. Leave the API token type set to `id` for the initial test.
-5. Submit the form and inspect the diagnostic entities.
+3. Enter your React Health Plus email and password.
+4. Use the ID token authentication setting.
+5. Submit the form and open the registered device.
 
-Successful Cognito authentication is not proof that therapy data can be retrieved. If the requests return 401 or 403 after authentication, the `access` token mode may be tested once as a deliberate compatibility check using the standalone probe. Stop on repeated errors or throttling.
+Existing installations retain their account configuration and
+automatically use ID-token authentication.
 
-No changes to `configuration.yaml` are required.
+No changes to configuration.yaml are required.
 
 ## Home Assistant entities
 
-| Entity | Description |
+| Entity | Default status |
 | --- | --- |
-| Devices endpoint status | HTTP status or request outcome for the candidate devices endpoint |
-| Reports endpoint status | HTTP status or request outcome for the candidate reports endpoint |
-| Last API check | Timestamp of the last integration check, not the last CPAP sync |
+| Registered devices | Enabled |
+| Retrieved reports | Enabled |
+| Latest retrieved report date | Enabled |
+| Latest reported AHI (raw) | Enabled |
+| Minimum retrieved AHI (raw) | Enabled |
+| Maximum retrieved AHI (raw) | Enabled |
+| Devices endpoint status | Enabled |
+| Reports endpoint status | Enabled |
+| Last API check | Enabled |
+| Latest therapy usage (raw) | Disabled |
+| Latest average leak (raw) | Disabled |
+| Latest average pressure (raw) | Disabled |
+| Latest average IPAP (raw) | Disabled |
+| Latest average EPAP (raw) | Disabled |
+| Latest RERA index (raw) | Disabled |
 
-These are diagnostic entities only. A successful HTTP response does not establish that a valid therapy report was returned.
+Raw measurements are not calibrated clinical values. Some fields
+remain unavailable until their vendor mappings and units are verified.
+
+Report counts and AHI ranges describe the returned report collection,
+not necessarily the entire lifetime history of the machine.
 
 ## Supported devices
 
-No physical machine has yet been qualified with this integration.
+Live cloud retrieval has been verified against one registered CPAP
+device. Broader model compatibility has not yet been established.
 
-The React Health Plus 5.8.5 application contains model-related assets for Luna II, Luna G3 CPAP/APAP, Luna G3 bilevel and Travel Luna. These are investigation targets, not confirmed supported models.
-
-The planned therapy entities include usage, AHI, leak, pressure, IPAP/EPAP and report timestamps. They will be added only after the response contracts, units and model-specific behavior have been verified.
+The React Health Plus application supports several Luna CPAP, APAP
+and bilevel product families. Their presence in the application does
+not independently establish compatibility with this integration.
 
 ## Update React Health
 
@@ -134,45 +176,37 @@ Download diagnostics from the integration entry menu in Home Assistant if the in
 
 ### Standalone API probe
 
-From the project directory on a Linux machine with Python 3.12:
+    python3.12 -m venv .venv
+    . .venv/bin/activate
+    python -m pip install -r requirements-probe.txt
+    python tools/probe.py --token-type id
 
-```sh
-python3.12 -m venv .venv
-. .venv/bin/activate
-python -m pip install -r requirements-probe.txt
-python tools/probe.py --token-type id
-```
-
-The email prompt is visible; the password is entered without echo. The probe does not save credentials to disk. Stop if an unsupported account challenge occurs.
-
-If authenticated endpoint requests return 401 or 403, test the alternate token type once:
-
-```sh
-python tools/probe.py --token-type access
-```
-
-HTTP 200 with `json_received` confirms receipt of JSON only. A 400, 401, 403, 404 or 405 does not establish the reason for failure. Do not attempt to bypass authorization.
+The probe prompts for credentials and prints redacted response
+metadata. It does not print therapy measurements or authorization
+tokens.
 
 ### Validation
 
-```sh
-python -m unittest discover -s tests -v
-python -m compileall -q custom_components tools tests
-```
+    python -m unittest discover -s tests -v
+    python -m compileall -q custom_components tools tests
 
-Nine offline tests passed using mock authentication and HTTP objects. Python compilation and JSON validation passed. The build environment could not install the pinned pycognito distribution and did not contain the Home Assistant runtime. Live authentication, actual report retrieval and runtime compatibility remain unverified.
+Version 0.1.1 passed all 20 offline regression tests, live account
+authentication, device retrieval, full report retrieval, installation
+and entity registration.
 
-### Development progression
+### Remaining development
 
-1. Qualify authorized account sign-in and read-only request contracts.
-2. Confirm device identity, models, report formats and date filtering.
-3. Verify measurement units against the account owner's app and create synthetic test fixtures.
-4. Implement typed per-device sensors, freshness and unavailable states.
-5. Validate installation, reload, unload and reauthentication on Home Assistant.
+- Complete therapy field mappings and verify measurement units.
+- Verify displayed sensor states against the vendor application.
+- Add persistent report caching and incremental synchronization.
+- Improve device-specific entity organization.
+- Expand compatibility and reauthentication testing.
 
-Version numbers come from `custom_components/react_health/manifest.json`. Test versions are marked as GitHub prereleases. Builds and validation run locally; GitHub Actions are disabled. Documentation-only changes do not increment the integration version.
+Releases are built and validated locally. GitHub Actions are disabled.
 
-This project is maintained by **Gigabyte Grove**. The original project author is **Brad Trammell**.
+This project is maintained by **Gigabyte Grove**.
+
+Original author: **Brad Trammell**.
 
 ## Branding
 

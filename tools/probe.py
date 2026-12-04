@@ -12,7 +12,7 @@ from core import AuthError, Client, TransportError
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--token-type", choices=("id", "access"), default="id")
+    parser.add_argument("--token-type", choices=("id",), default="id")
     args = parser.parse_args()
     try:
         email = input("React Health Plus email: ").strip()
@@ -23,7 +23,11 @@ def main():
         return 1
     except (EOFError, KeyboardInterrupt):
         return 130
-    print(json.dumps({"token_type": args.token_type, **result}, indent=2))
+    print(json.dumps({
+        "token_type": "id",
+        "checked_at": result["checked_at"],
+        "routes": result["routes"],
+    }, indent=2))
     return 0 if all(item["outcome"] == "json_received" for item in result["routes"].values()) else 2
 
 

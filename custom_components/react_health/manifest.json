@@ -8,6 +8,6 @@
   "requirements": [
     "pycognito==2024.5.1"
   ],
-  "version": "0.1.0",
+  "version": "0.1.1",
   "issue_tracker": "https://github.com/gigabytegrove/react-health-ha/issues"
 }

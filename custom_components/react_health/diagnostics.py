@@ -2,6 +2,13 @@
 
 
 async def async_get_config_entry_diagnostics(hass, entry):
-    return {"version": "0.1.0", "token_type": entry.data["token_type"],
-            "latest_probe": entry.runtime_data.data,
+    data = entry.runtime_data.data or {}
+
+    return {
+            "version": "0.1.1",
+            "token_type": "id",
+            "latest_probe": {
+                "checked_at": data.get("checked_at"),
+                "routes": data.get("routes", {}),
+            },
             "last_update_success": entry.runtime_data.last_update_success}

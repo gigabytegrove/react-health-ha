@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.1.1 - 2026-12-04
+
+First cloud-qualified prerelease.
+
+### Added
+
+- Live registered device and therapy report retrieval.
+- Full report synchronization.
+- Device count, report count and latest report date entities.
+- Raw latest, minimum and maximum AHI entities.
+- Experimental raw therapy measurement entities.
+- Expanded regression coverage to 20 tests.
+
+### Fixed
+
+- Corrected the production API endpoint and report route.
+- Corrected authentication to use the Cognito ID token.
+- Request full report synchronization instead of default
+  incremental responses.
+- Restricted diagnostic exports to structural response metadata.
+
+### Compatibility
+
+- Existing account configuration and diagnostic entity IDs are retained.
+- Installation and entity registration verified on Home Assistant Container.
+
+### Known limitations
+
+- Measurement units and some therapy field mappings remain unverified.
+- Persistent report caching and incremental polling are not implemented.
+- Broader device compatibility remains to be tested.
+- Intended for informational monitoring only.
+
 ## 0.1.0 — 2026-12-04
 
 Initial test release (API discovery, not production-qualified).

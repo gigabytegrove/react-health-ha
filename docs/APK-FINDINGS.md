@@ -63,3 +63,20 @@ Use the account owner's ordinary login and a populated account. Confirm whether 
 - https://contributors.home-assistant.io/core/integrations/brands/
 - https://hacs.dev/docs/publish/integration/
 - https://play.google.com/store/apps/details?id=e.lward.a3blunaqr
+
+
+## Qualification update - 2026-12-04
+
+Earlier API discovery limitations have been superseded by ARM64
+application analysis and successful live qualification.
+
+- Both services use the authenticated API client.
+- Device retrieval uses GET /devices.
+- Report retrieval uses GET /devices/sync?allData=1.
+- Cognito ID-token authorization returned HTTP 200.
+- Both expected data arrays were validated.
+- Home Assistant installation and entity registration passed.
+
+The original investigation notes remain as historical development
+evidence. Measurement units and broader model compatibility
+remain unverified.

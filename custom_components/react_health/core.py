@@ -1,19 +1,21 @@
 """Experimental, read-only React Health transport and schema diagnostics."""
 from __future__ import annotations
 
-from dataclasses import dataclass
-from datetime import datetime, timezone
+from dataclasses import dataclass, field
+from datetime import date, datetime, timezone
 import json
+import math
 from http.client import HTTPException
 import threading
 from urllib.error import HTTPError, URLError
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 POOL_ID = "us-east-1_i5N4St6jR"
 CLIENT_ID = "1mlgoc0slsm1os0euddt6citoh"
-BASE_URL = "https://ohgh20rrb9.execute-api.us-east-1.amazonaws.com/prod/v1"
-ROUTES = ("/devices", "/reports")
-TOKEN_TYPES = ("id", "access")
+BASE_URL = "https://bca4wi2iei.execute-api.us-east-1.amazonaws.com/Prod"
+ROUTES = ("/devices", "/devices/sync")
+ROUTE_KEYS = dict(zip(ROUTES, ("devices", "reports")))
+TOKEN_TYPES = ("id",)
 MAX_BYTES = 8 * 1024 * 1024
 # Strings observed in the supplied app; additional generic wrapper names are
 # diagnostic hypotheses, not an asserted vendor response schema.
@@ -26,7 +28,160 @@ KNOWN_KEYS = frozenset({
     "uploadDate", "dailyStats", "dailyStat", "therapySettings", "model",
     "manufacturer", "id", "name", "type", "date", "AHI", "ahi", "code",
 })
-KNOWN_FOLDED = {key.casefold(): key for key in sorted(KNOWN_KEYS)}
+DATE_KEYS = (
+    "record_date", "report_date", "reportDate",
+    "ReportDate", "date", "day",
+)
+
+RAW_FIELDS = {
+    "ahi": ("ahi", "AHI"),
+    "usage": ("usageTime", "UsageTime", "usage_time"),
+    "leak": ("avgLeak", "AvgLeak", "avg_leak"),
+    "pressure": ("avgPressure", "AvgPressure", "avg_pressure"),
+    "ipap": ("avgPressureIpap", "AvgPressureIpap", "avg_pressure_ipap"),
+    "epap": ("avgPressureEpap", "AvgPressureEpap", "avg_pressure_epap"),
+    "rera": ("reraIndex", "rera_index"),
+}
+
+KNOWN_KEYS = KNOWN_KEYS.union(DATE_KEYS, *(RAW_FIELDS.values()))
+KNOWN_FOLDED = {
+    key.casefold(): key for key in sorted(KNOWN_KEYS)
+}
+
+
+def records(payload, key):
+    if (
+        not isinstance(payload, dict)
+        or not isinstance(payload.get("data"), dict)
+    ):
+        raise ValueError("Invalid data envelope")
+
+    rows = payload["data"].get(key)
+
+    if (
+        not isinstance(rows, list)
+        or any(not isinstance(row, dict) for row in rows)
+    ):
+        raise ValueError("Invalid records array")
+
+    return rows
+
+
+def report_date(row):
+    days = set()
+
+    for key in DATE_KEYS:
+        if key not in row or row[key] is None:
+            continue
+
+        value = row[key]
+
+        if not isinstance(value, str):
+            return None
+
+        try:
+            day = (
+                date.fromisoformat(value)
+                if len(value) == 10
+                else datetime.fromisoformat(
+                    value.replace("Z", "+00:00")
+                ).date()
+            )
+
+        except ValueError:
+            return None
+
+        days.add(day)
+
+    return next(iter(days)) if len(days) == 1 else None
+
+
+def raw_number(row, aliases):
+    values = [
+        row[key]
+        for key in aliases
+        if key in row and row[key] is not None
+    ]
+
+    if len(values) != 1:
+        return None
+
+    value = values[0]
+
+    if (
+        type(value) not in (int, float)
+        or not 0 <= value <= 1e12
+        or not math.isfinite(value)
+    ):
+        return None
+
+    return value
+
+
+def summarize(devices, reports):
+    result = {
+        "device_count": (
+            len(devices) if devices is not None else None
+        ),
+        "report_count": (
+            len(reports) if reports is not None else None
+        ),
+        "latest_date": None,
+        "raw": {},
+        "ahi_min": None,
+        "ahi_max": None,
+    }
+
+    if not reports:
+        return result
+
+    dated = [
+        (report_date(row), row)
+        for row in reports
+    ]
+
+    valid_dates = [
+        day for day, _ in dated
+        if day is not None
+    ]
+
+    if len(valid_dates) == len(reports):
+        latest = max(valid_dates)
+        result["latest_date"] = latest.isoformat()
+    else:
+        latest = None
+
+    # Account-level records, not verified device-specific measurements.
+    if devices is None or len(devices) != 1:
+        return result
+
+    ahis = [
+        raw_number(row, RAW_FIELDS["ahi"])
+        for row in reports
+    ]
+
+    if all(value is not None for value in ahis):
+        result.update(
+            ahi_min=min(ahis),
+            ahi_max=max(ahis),
+        )
+
+    if latest is None:
+        return result
+
+    rows = [
+        row for day, row in dated
+        if day == latest
+    ]
+
+    if len(rows) == 1:
+        result["raw"] = {
+            name: value
+            for name, aliases in RAW_FIELDS.items()
+            if (value := raw_number(rows[0], aliases)) is not None
+        }
+
+    return result
 
 
 class AuthError(Exception):
@@ -79,6 +234,7 @@ class RouteResult:
     status: int | None
     outcome: str
     shape: dict | None = None
+    rows: list | None = field(default=None, repr=False, compare=False)
 
     def as_dict(self):
         return {"status": self.status, "outcome": self.outcome, "shape": self.shape}
@@ -88,13 +244,13 @@ class Client:
     """One account session; all vendor requests restricted to candidate GET routes."""
 
     def __init__(self, username, password, token_type="id", *, auth_factory=None, opener=None):
-        if token_type not in TOKEN_TYPES:
+        if token_type not in ("id", "access"):
             raise ValueError("Unsupported token selection")
         if not username.strip() or not password:
             raise ValueError("Email and password are required")
         self._username = username.strip()
         self._password = password
-        self._token_type = token_type
+        self._token_type = "id"  # Accept legacy entries; use verified ID token.
         self._auth_factory = auth_factory
         self._auth = None
         self._opener = opener
@@ -145,14 +301,17 @@ class Client:
     def _get(self, route, token):
         if route not in ROUTES:
             raise ValueError("Route not permitted")
-        request = Request(BASE_URL + route, method="GET", headers={
+        url = BASE_URL + route
+        if route == "/devices/sync":
+            url += "?allData=1"
+        request = Request(url, method="GET", headers={
             "Authorization": "Bearer " + token,
             "Accept": "application/json",
-            "User-Agent": "ReactHealthHA/0.1.0",
+            "User-Agent": "ReactHealthHA/0.1.1",
         })
         try:
             if self._opener is None:
-                self._opener = build_opener(NoRedirect())
+                self._opener = build_opener(ProxyHandler({}), NoRedirect())
             with self._opener.open(request, timeout=20) as response:
                 status = response.status
                 if status != 200:
@@ -165,7 +324,14 @@ class Client:
                     shape = describe(payload)
                 except (ValueError, UnicodeError, RecursionError):
                     return RouteResult(status, "invalid_json")
-                return RouteResult(status, "json_received", shape)
+                try:
+                    rows = records(payload, ROUTE_KEYS[route])
+                except ValueError:
+                    return RouteResult(status, "invalid_response", shape)
+
+                return RouteResult(
+                    status, "json_received", shape, rows
+                )
         except HTTPError as exc:
             status = exc.code
             exc.close()
@@ -176,5 +342,28 @@ class Client:
     def poll(self):
         with self._lock:
             token = self._token()
-            results = {route.strip("/"): self._get(route, token).as_dict() for route in ROUTES}
-            return {"checked_at": datetime.now(timezone.utc).isoformat(), "routes": results}
+            results = {}
+            rows = {}
+            blocked = False
+
+            for route in ROUTES:
+                key = ROUTE_KEYS[route]
+
+                item = (
+                    RouteResult(None, "not_requested")
+                    if blocked else self._get(route, token)
+                )
+
+                results[key] = item.as_dict()
+                rows[key] = item.rows
+
+                blocked = blocked or item.status in (401, 403, 429)
+
+            return {
+                "checked_at": datetime.now(timezone.utc).isoformat(),
+                "routes": results,
+                "summary": summarize(
+                    rows["devices"],
+                    rows["reports"],
+                ),
+            }

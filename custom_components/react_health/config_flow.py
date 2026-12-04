@@ -18,7 +18,7 @@ def schema(default_token="id"):
     return vol.Schema({
         vol.Required("username"): selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.EMAIL)),
         vol.Required("password"): selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)),
-        vol.Required("token_type", default=default_token): vol.In(TOKEN_TYPES),
+        vol.Required("token_type", default="id"): vol.In(TOKEN_TYPES),
     })
 
 

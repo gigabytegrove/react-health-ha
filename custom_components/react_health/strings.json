@@ -3,16 +3,31 @@
     "step": {
       "user": {
         "title": "Connect React Health",
-        "description": "Experimental read-only API discovery. Use your own React Health Plus email and password. Social login and account challenges are not supported. The token selection is an experimental API compatibility setting.",
-        "data": {"username": "Email address", "password": "Password", "token_type": "API token type"}
+        "description": "Connect your React Health Plus account for read-only cloud therapy report retrieval. Social login and account challenges are not currently supported.",
+        "data": {
+          "username": "Email address",
+          "password": "Password",
+          "token_type": "API token type"
+        }
       },
       "reauth_confirm": {
         "title": "Reconnect React Health",
         "description": "Enter credentials for the existing account.",
-        "data": {"username": "Email address", "password": "Password", "token_type": "API token type"}
+        "data": {
+          "username": "Email address",
+          "password": "Password",
+          "token_type": "API token type"
+        }
       }
     },
-    "error": {"invalid_auth": "Authentication failed or an account challenge is required.", "cannot_connect": "Could not complete Cognito authentication.", "wrong_account": "Use the original account."},
-    "abort": {"already_configured": "This account is already configured.", "reauth_successful": "Authentication updated."}
+    "error": {
+      "invalid_auth": "Authentication failed or an account challenge is required.",
+      "cannot_connect": "Could not complete Cognito authentication.",
+      "wrong_account": "Use the original account."
+    },
+    "abort": {
+      "already_configured": "This account is already configured.",
+      "reauth_successful": "Authentication updated."
+    }
   }
 }
