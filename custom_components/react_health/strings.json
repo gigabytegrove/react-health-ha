@@ -2,11 +2,9 @@
   "config": {
     "step": {
       "user": {
-        "title": "Connect React Health",
-        "description": "IMPORTANT MEDICAL DISCLAIMER\n\nReact Health for Home Assistant is intended solely for informational and personal monitoring purposes.\n\nThis application does not and will never replace a licensed physician, sleep specialist, respiratory therapist or other qualified healthcare professional.\n\nThe measurements, classifications, summaries and notifications provided by this application do not constitute medical advice, diagnosis or treatment recommendations.\n\nAlways consult your physician regarding your readings, symptoms, equipment settings and prescribed treatment. Never change prescribed therapy settings, discontinue treatment or delay seeking medical attention based on information provided by this application.\n\nData may be incomplete, delayed, inaccurate or unavailable. A low AHI reading does not guarantee effective treatment or establish that a medical condition is controlled.\n\nThis application is not a medical device, emergency monitoring system or substitute for professional medical care. Do not rely on it for medical alarms or safety-critical decisions.\n\nIf you are experiencing a medical emergency, seek immediate medical assistance.",
+        "title": "Important medical disclaimer",
+        "description": "React Health for Home Assistant is intended solely for informational and personal monitoring purposes.\n\nThis application does not and will never replace a licensed physician, sleep specialist, respiratory therapist or other qualified healthcare professional.\n\nThe measurements, classifications, summaries and notifications provided by this application do not constitute medical advice, diagnosis or treatment recommendations.\n\nAlways consult your physician regarding your readings, symptoms, equipment settings and prescribed treatment. Never change prescribed therapy settings, discontinue treatment or delay seeking medical attention based on information provided by this application.\n\nData may be incomplete, delayed, inaccurate or unavailable. A low AHI reading does not guarantee effective treatment or establish that a medical condition is controlled.\n\nThis application is not a medical device, emergency monitoring system or substitute for professional medical care. Do not rely on it for medical alarms or safety-critical decisions.\n\nIf you are experiencing a medical emergency, seek immediate medical assistance.\n\nYou must acknowledge this notice before connecting your account.",
         "data": {
-          "username": "Email address",
-          "password": "Password",
           "acknowledge_medical_notice": "I have read and understand the medical disclaimer"
         }
       },
@@ -17,6 +15,14 @@
           "username": "Email address",
           "password": "Password",
           "acknowledge_medical_notice": "I have read and understand the medical disclaimer"
+        }
+      },
+      "account": {
+        "title": "Connect React Health",
+        "description": "Enter your React Health Plus account credentials to retrieve read-only therapy reports.",
+        "data": {
+          "username": "Email address",
+          "password": "Password"
         }
       }
     },

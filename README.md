@@ -42,9 +42,10 @@ Version v0.2 (package version 0.2.0) bundles native therapy sensors, plain-Engli
 reading bands, readable report dates, duration formatting, a
 Home Assistant-themed dashboard card and reminder blueprints.
 
-The medical disclaimer is permanent and must be acknowledged
-during account setup. Existing users receive a notice through
-Home Assistant.
+The medical disclaimer is permanent. Starting with package version 0.2.1,
+new users must acknowledge a dedicated medical disclaimer screen before
+entering account credentials. Existing acknowledgments are preserved;
+only existing entries without acknowledgment receive a persistent notice.
 
 This is a regular software release for informational monitoring, not a clinically validated medical product. Measurement scaling and broader model compatibility remain under development.
 
@@ -109,12 +110,13 @@ Home Assistant is intended to install the pinned `pycognito==2024.5.1` dependenc
 
 1. Open Settings > Devices & services > Add integration.
 2. Select React Health.
-3. Read and acknowledge the medical disclaimer.
-4. Enter your React Health Plus email and password.
+3. Read the full medical disclaimer on the first setup screen. Enable the acknowledgment and select Submit. Leaving it unchecked prevents setup from continuing.
+4. On the separate account screen, enter your React Health Plus email and password.
 5. Open the registered device.
 
 Existing users can acknowledge the disclaimer through Configure
-on the integration entry. Existing therapy sensors remain operational.
+on the integration entry. Acknowledgment dismisses the outstanding notice
+and is retained across restarts. Existing therapy sensors remain operational.
 
 ## Home Assistant entities
 
