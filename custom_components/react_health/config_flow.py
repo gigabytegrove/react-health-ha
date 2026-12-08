@@ -20,8 +20,8 @@ def account_key(username):
     ).hexdigest()
 
 
-def schema():
-    return vol.Schema({
+def schema(*, include_notice=False):
+    fields = {
         vol.Required("username"): selector.TextSelector(
             selector.TextSelectorConfig(
                 type=selector.TextSelectorType.EMAIL
@@ -32,6 +32,14 @@ def schema():
                 type=selector.TextSelectorType.PASSWORD
             )
         ),
+    }
+    if include_notice:
+        fields[vol.Required(ACKNOWLEDGE, default=False)] = bool
+    return vol.Schema(fields)
+
+
+def notice_schema():
+    return vol.Schema({
         vol.Required(ACKNOWLEDGE, default=False): bool,
     })
 
@@ -51,6 +59,7 @@ def credentials(data):
 
 class ReactHealthConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
+    _notice_acknowledged = False
 
     async def _validate(self, data):
         if not data["username"].strip() or not data["password"]:
@@ -69,30 +78,47 @@ class ReactHealthConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return None
 
     async def async_step_user(self, user_input=None):
+        """Display the medical disclaimer before requesting credentials."""
         errors = {}
 
         if user_input is not None:
-            if not acknowledged_input(user_input):
-                errors[ACKNOWLEDGE] = "medical_notice_required"
+            self._notice_acknowledged = acknowledged_input(user_input)
+            if self._notice_acknowledged:
+                return await self.async_step_account()
 
-            else:
-                await self.async_set_unique_id(
-                    account_key(user_input["username"])
-                )
-                self._abort_if_unique_id_configured()
-
-                error = await self._validate(user_input)
-
-                if not error:
-                    return self.async_create_entry(
-                        title="React Health",
-                        data=credentials(user_input),
-                    )
-
-                errors["base"] = error
+            errors[ACKNOWLEDGE] = "medical_notice_required"
 
         return self.async_show_form(
             step_id="user",
+            data_schema=notice_schema(),
+            errors=errors,
+        )
+
+    async def async_step_account(self, user_input=None):
+        """Configure an account only after explicit acknowledgment."""
+        if not self._notice_acknowledged:
+            return await self.async_step_user()
+
+        errors = {}
+
+        if user_input is not None:
+            await self.async_set_unique_id(
+                account_key(user_input["username"])
+            )
+            self._abort_if_unique_id_configured()
+
+            error = await self._validate(user_input)
+
+            if not error:
+                return self.async_create_entry(
+                    title="React Health",
+                    data=credentials(user_input),
+                )
+
+            errors["base"] = error
+
+        return self.async_show_form(
+            step_id="account",
             data_schema=schema(),
             errors=errors,
         )
@@ -124,7 +150,7 @@ class ReactHealthConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="reauth_confirm",
-            data_schema=schema(),
+            data_schema=schema(include_notice=True),
             errors=errors,
         )
 
@@ -153,8 +179,6 @@ class ReactHealthOptionsFlow(config_entries.OptionsFlowWithReload):
 
         return self.async_show_form(
             step_id="init",
-            data_schema=vol.Schema({
-                vol.Required(ACKNOWLEDGE, default=False): bool,
-            }),
+            data_schema=notice_schema(),
             errors=errors,
         )

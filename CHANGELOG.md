@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1 - Unreleased
+
+- Present the full medical disclaimer in a dedicated first-time setup step before requesting account credentials.
+- Require explicit, unchecked-by-default acknowledgment before authentication or entry creation.
+- Preserve existing acknowledgment versions, reauthentication, account data and entity IDs.
+- Add offline regression tests for disclaimer gating and translation consistency.
+
 ## 0.2.0 (v0.2) - 2026-12-04
 
 Promotes the approved 0.1.2 implementation to the first regular release. Includes all bundled therapy sensors, the native-themed dashboard card, reminder blueprints and the permanent medical disclaimer. Existing account configuration and entity IDs are retained. Measurement and model limitations remain unchanged.
