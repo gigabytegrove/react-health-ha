@@ -12,7 +12,7 @@
   <a href="https://github.com/gigabytegrove/react-health-ha/stargazers"><img alt="GitHub stars" src="https://img.shields.io/badge/GitHub-Stars-181717?logo=github"></a>
   <a href="https://github.com/gigabytegrove/react-health-ha/forks"><img alt="GitHub forks" src="https://img.shields.io/badge/GitHub-Forks-181717?logo=github"></a>
   <a href="https://github.com/gigabytegrove/react-health-ha/issues"><img alt="GitHub issues" src="https://img.shields.io/badge/GitHub-Issues-181717?logo=github"></a>
-  <a href="https://github.com/gigabytegrove/react-health-ha/releases"><img alt="Release v0.2" src="https://img.shields.io/badge/Release-v0.2-blue"></a>
+  <a href="https://github.com/gigabytegrove/react-health-ha/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/gigabytegrove/react-health-ha?label=Release"></a>
   <a href="https://paypal.me/gigabytegrove"><img alt="Support on PayPal" src="https://img.shields.io/badge/Support-PayPal-0070BA?logo=paypal&logoColor=white"></a>
 </p>
 
@@ -38,7 +38,7 @@
 
 ## Current version
 
-Version v0.2 (package version 0.2.0) bundles native therapy sensors, plain-English AHI
+Version 0.2.2 bundles native therapy sensors, plain-English AHI
 reading bands, readable report dates, duration formatting, a
 Home Assistant-themed dashboard card and reminder blueprints.
 
@@ -87,14 +87,17 @@ types remains to be tested.
 
 ### HACS
 
-The integration includes HACS metadata and the standard custom integration layout. HACS distribution is planned, but the repository remains private during initial testing and is not part of the HACS default catalog.
+The integration includes HACS metadata and the standard custom integration layout. It is not part of the HACS default catalog, so add it as a custom repository.
 
-Use manual installation for the current test build. The Add to HACS badge and public repository installation instructions will be enabled when distribution is ready.
+1. In HACS, open **⋮ → Custom repositories**.
+2. Enter `https://github.com/gigabytegrove/react-health-ha`, choose **Integration**, and add it.
+3. Open **React Health** in HACS, download it, and restart Home Assistant.
+4. Follow the [setup instructions](#setup).
 
 ### Manual installation
 
 1. Back up your Home Assistant configuration.
-2. Open [GitHub Releases](https://github.com/gigabytegrove/react-health-ha/releases) and download the available test release archive using an authorized GitHub account. If a release has not yet been published, download the source from the repository.
+2. Open [GitHub Releases](https://github.com/gigabytegrove/react-health-ha/releases) and download the source archive of the latest release.
 3. Extract the archive.
 4. Copy the entire `custom_components/react_health` folder into your Home Assistant configuration directory. The final location must be `<config>/custom_components/react_health/manifest.json`.
 5. Restart Home Assistant.
@@ -129,7 +132,13 @@ and is retained across restarts. Existing therapy sensors remain operational.
 - Permanent medical disclaimer sensor.
 - Numeric duration, native date and technical diagnostic entities.
 
-Machine-reported AHI reading bands are not clinical risk classifications.
+AHI reading bands are Low (below 5), Mild (5 to below 15), Moderate (15 to
+below 30) and Severe (30 and above), the usual adult AHI ranges.
+They describe one reported number and are not a diagnosis.
+
+If a night has several reports, the longest one is shown as reported. During a
+cloud outage the last retrieved report stays visible; check Last therapy report
+and Reports endpoint status to see how current it is.
 Measurement units and scaling remain subject to vendor validation.
 
 ## Dashboard card
@@ -141,7 +150,7 @@ The card is bundled with the integration and inherits the active
 Home Assistant theme. No separate card download is required.
 
 If automatic card loading is unavailable, register
-`/react_health/frontend/therapy-card.js?v=0.2.0` as a JavaScript
+`/react_health/frontend/therapy-card.js?v=0.2.2` as a JavaScript
 Module under Settings > Dashboards > Resources.
 
 The custom card type is `custom:react-health-therapy-card`.
@@ -246,7 +255,7 @@ The supplied React Health artwork is included in `custom_components/react_health
 
 ## License
 
-A distribution license has not yet been selected. The repository remains private during development.
+A distribution license has not yet been selected.
 
 ## Support Gigabyte Grove
 

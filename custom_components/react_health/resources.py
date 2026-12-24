@@ -6,6 +6,8 @@ from pathlib import Path
 from homeassistant.components.frontend import add_extra_js_url
 from homeassistant.components.http import StaticPathConfig
 
+from .core import VERSION
+
 _LOGGER = logging.getLogger(__name__)
 
 ROOT = Path(__file__).parent
@@ -47,7 +49,7 @@ async def async_setup_resources(hass):
     ])
 
     try:
-        add_extra_js_url(hass, CARD_URL + "?v=0.2.0")
+        add_extra_js_url(hass, f"{CARD_URL}?v={VERSION}")
 
     except KeyError:
         _LOGGER.warning(

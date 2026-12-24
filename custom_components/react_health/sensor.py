@@ -99,8 +99,13 @@ class ReactDiagnostic(CoordinatorEntity, SensorEntity):
             self._attr_device_class = SensorDeviceClass.TIMESTAMP
 
     @property
+    def available(self):
+        """Stay available so that a failed check can be seen."""
+        return bool(self.coordinator.latest_probe)
+
+    @property
     def native_value(self):
-        data = self.coordinator.data or {}
+        data = self.coordinator.latest_probe
 
         if self.key == "checked_at":
             value = data.get("checked_at")
@@ -117,7 +122,7 @@ class ReactDiagnostic(CoordinatorEntity, SensorEntity):
         if self.key == "checked_at":
             return None
 
-        route = (self.coordinator.data or {}).get(
+        route = self.coordinator.latest_probe.get(
             "routes", {}
         ).get(self.key, {})
 
@@ -186,7 +191,13 @@ class ReactReportSensor(CoordinatorEntity, SensorEntity):
 
     @property
     def available(self):
-        return super().available and self.native_value is not None
+        """Keep showing the last retrieved report during an outage.
+
+        A report describes a finished night, so it does not become wrong when
+        the service is unreachable. The report date and the endpoint status
+        sensors show how current it is.
+        """
+        return self.native_value is not None
 
     @property
     def extra_state_attributes(self):
