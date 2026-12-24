@@ -34,9 +34,9 @@ class PresentationTests(unittest.TestCase):
         for reading, expected in (
             (0, "Low"),
             (2.9, "Low"),
-            (5, "Moderate"),
-            (15, "High"),
-            (30, "Very high"),
+            (5, "Mild"),
+            (15, "Moderate"),
+            (30, "Severe"),
         ):
             self.assertEqual(ahi_level(reading), expected)
 

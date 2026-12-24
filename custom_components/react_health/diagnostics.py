@@ -1,11 +1,13 @@
 """Return only structural information; never include config entry data."""
 
+from .core import VERSION
+
 
 async def async_get_config_entry_diagnostics(hass, entry):
-    data = entry.runtime_data.data or {}
+    data = entry.runtime_data.latest_probe
 
     return {
-            "version": "0.2.0",
+            "version": VERSION,
             "token_type": "id",
             "latest_probe": {
                 "checked_at": data.get("checked_at"),

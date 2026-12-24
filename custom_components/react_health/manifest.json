@@ -1,16 +1,20 @@
 {
   "domain": "react_health",
   "name": "React Health",
+  "codeowners": [
+    "@gigabytegrove"
+  ],
   "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http"
+  ],
   "documentation": "https://github.com/gigabytegrove/react-health-ha",
   "integration_type": "service",
   "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/gigabytegrove/react-health-ha/issues",
   "requirements": [
     "pycognito==2024.5.1"
   ],
-  "version": "0.2.1",
-  "issue_tracker": "https://github.com/gigabytegrove/react-health-ha/issues",
-  "dependencies": [
-    "frontend"
-  ]
+  "version": "0.2.2"
 }

@@ -6,17 +6,21 @@ from datetime import date, datetime, timezone
 import json
 import math
 from http.client import HTTPException
+from pathlib import Path
 import threading
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
+VERSION = json.loads(
+    Path(__file__).with_name("manifest.json").read_text(encoding="utf-8")
+)["version"]
 POOL_ID = "us-east-1_i5N4St6jR"
 CLIENT_ID = "1mlgoc0slsm1os0euddt6citoh"
 BASE_URL = "https://bca4wi2iei.execute-api.us-east-1.amazonaws.com/Prod"
 ROUTES = ("/devices", "/devices/sync")
 ROUTE_KEYS = dict(zip(ROUTES, ("devices", "reports")))
 TOKEN_TYPES = ("id",)
-MAX_BYTES = 8 * 1024 * 1024
+MAX_BYTES = 32 * 1024 * 1024
 # Strings observed in the supplied app; additional generic wrapper names are
 # diagnostic hypotheses, not an asserted vendor response schema.
 KNOWN_KEYS = frozenset({
@@ -104,7 +108,9 @@ def raw_number(row, aliases):
         if key in row and row[key] is not None
     ]
 
-    if len(values) != 1:
+    # The same field can arrive under two spellings. Equal values agree;
+    # different values are ambiguous and are never guessed.
+    if not values or any(value != values[0] for value in values[1:]):
         return None
 
     value = values[0]
@@ -117,6 +123,36 @@ def raw_number(row, aliases):
         return None
 
     return value
+
+
+def main_report(rows):
+    """Choose the report that describes a night, or None when it is unclear.
+
+    A night can contain several reports, such as a nap or a partial upload. The
+    longest one is shown exactly as reported; values are never combined.
+    """
+    unique = [
+        row for index, row in enumerate(rows)
+        if row not in rows[:index]
+    ]
+
+    if len(unique) == 1:
+        return unique[0]
+
+    durations = [
+        raw_number(row, RAW_FIELDS["duration_minutes"])
+        for row in unique
+    ]
+
+    if any(value is None for value in durations):
+        return None
+
+    longest = max(durations)
+
+    if durations.count(longest) != 1:
+        return None
+
+    return unique[durations.index(longest)]
 
 
 def summarize(devices, reports):
@@ -146,22 +182,20 @@ def summarize(devices, reports):
         if day is not None
     ]
 
-    if len(valid_dates) == len(reports):
-        latest = max(valid_dates)
+    # One unreadable old report must not hide every current reading.
+    latest = max(valid_dates) if valid_dates else None
+
+    if latest is not None:
         result["latest_date"] = latest.isoformat()
-    else:
-        latest = None
 
-    # Account-level records, not verified device-specific measurements.
-    if devices is None or len(devices) != 1:
-        return result
-
+    # These are account-level reports. An account keeps earlier machines, so
+    # the number of registered devices does not affect them.
     ahis = [
-        raw_number(row, RAW_FIELDS["ahi"])
-        for row in reports
+        value for row in reports
+        if (value := raw_number(row, RAW_FIELDS["ahi"])) is not None
     ]
 
-    if all(value is not None for value in ahis):
+    if ahis:
         result.update(
             ahi_min=min(ahis),
             ahi_max=max(ahis),
@@ -175,11 +209,11 @@ def summarize(devices, reports):
         if day == latest
     ]
 
-    if len(rows) == 1:
+    if (report := main_report(rows)) is not None:
         result["raw"] = {
             name: value
             for name, aliases in RAW_FIELDS.items()
-            if (value := raw_number(rows[0], aliases)) is not None
+            if (value := raw_number(report, aliases)) is not None
         }
 
     return result
@@ -191,6 +225,32 @@ class AuthError(Exception):
 
 class TransportError(Exception):
     """Network or protocol failure with a safe message."""
+
+
+def refused(result):
+    """Return whether the reports service refused the account's login."""
+    return any(
+        route["status"] in (401, 403)
+        for route in result["routes"].values()
+    )
+
+
+def check_complete(result):
+    """Raise unless every route returned usable data."""
+    failed = {
+        name: route["status"] or route["outcome"]
+        for name, route in result["routes"].items()
+        if route["outcome"] not in ("json_received", "not_requested")
+    }
+
+    if any(status == 401 for status in failed.values()):
+        raise AuthError("React Health refused the account login")
+
+    if failed:
+        raise TransportError(
+            "React Health reports unavailable: "
+            + ", ".join(f"{name} {status}" for name, status in failed.items())
+        )
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -308,7 +368,7 @@ class Client:
         request = Request(url, method="GET", headers={
             "Authorization": "Bearer " + token,
             "Accept": "application/json",
-            "User-Agent": "ReactHealthHA/0.2.0",
+            "User-Agent": f"ReactHealthHA/{VERSION}",
         })
         try:
             if self._opener is None:
@@ -341,6 +401,17 @@ class Client:
             return RouteResult(None, "network_error")
 
     def poll(self):
+        """Read every route, renewing a refused login once."""
+        with self._lock:
+            result = self._poll_once()
+
+            if refused(result):
+                self._auth = None
+                result = self._poll_once()
+
+            return result
+
+    def _poll_once(self):
         with self._lock:
             token = self._token()
             results = {}

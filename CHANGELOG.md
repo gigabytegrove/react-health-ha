@@ -1,6 +1,19 @@
 # Changelog
 
-## 0.2.1 - Unreleased
+## 0.2.2 - 2026-12-24
+
+- Fixed: an outage or error from the React Health service no longer erases readings. The last retrieved report stays visible, and the endpoint status sensors show the failure.
+- Fixed: a refused login is renewed once automatically. If it is still refused, Home Assistant asks you to sign in again.
+- Fixed: accounts with more than one registered machine now show therapy readings.
+- Fixed: nights with several reports now show the longest report, exactly as reported. Reports of equal or unknown length are still left blank rather than guessed.
+- Fixed: one old report without a date or AHI no longer hides current readings.
+- Changed: AHI bands now use the usual adult names. **Automations that compare the AHI level must be updated:** 5 to below 15 is now `Mild` (was `Moderate`), 15 to below 30 is now `Moderate` (was `High`), and 30 or more is now `Severe` (was `Very high`). `Low` is unchanged.
+- Changed: the report download limit is 32 MB instead of 8 MB, which leaves room for long histories.
+- The version shown in diagnostics and used for the dashboard card now always matches the installed version, so browsers load the updated card.
+- Added the missing code owner to the manifest, and corrected installation instructions for the public repository.
+- Not yet verified against a live account with several machines or several reports in one night.
+
+## 0.2.1 - 2026-12-08
 
 - Present the full medical disclaimer in a dedicated first-time setup step before requesting account credentials.
 - Require explicit, unchecked-by-default acknowledgment before authentication or entry creation.

@@ -52,7 +52,11 @@ def valid_number(value):
 
 
 def ahi_level(value):
-    """Informational bands, not a medical risk assessment."""
+    """Informational bands, not a medical risk assessment.
+
+    The names match the usual adult AHI severity ranges, so a reading is not
+    described as worse than a clinician would describe it.
+    """
     if not valid_number(value):
         return None
 
@@ -60,12 +64,12 @@ def ahi_level(value):
         return "Low"
 
     if value < 15:
-        return "Moderate"
+        return "Mild"
 
     if value < 30:
-        return "High"
+        return "Moderate"
 
-    return "Very high"
+    return "Severe"
 
 
 def therapy_summary(value):

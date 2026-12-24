@@ -18,6 +18,9 @@ from core import (
     BASE_URL,
     Client,
     NoRedirect,
+    TransportError,
+    VERSION,
+    check_complete,
     describe,
     summarize,
     MAX_BYTES,
@@ -171,6 +174,8 @@ class Tests(unittest.TestCase):
 
     def test_http_error_stops(self):
         for code in (401, 403, 429):
+            # A refused login is renewed once; other errors are not repeated.
+            attempts = 2 if code in (401, 403) else 1
             client, opener = self.client([
                 HTTPError(
                     BASE_URL,
@@ -178,7 +183,8 @@ class Tests(unittest.TestCase):
                     "secret",
                     {},
                     io.BytesIO(b"private"),
-                ),
+                )
+                for _ in range(attempts)
             ])
 
             result = client.poll()
@@ -191,7 +197,7 @@ class Tests(unittest.TestCase):
                 result["routes"]["reports"]["outcome"],
                 "not_requested",
             )
-            self.assertEqual(len(opener.requests), 1)
+            self.assertEqual(len(opener.requests), attempts)
             self.assertNotIn(
                 "secret",
                 json.dumps(result),
@@ -299,8 +305,97 @@ class Tests(unittest.TestCase):
             [{"date": "2026-12-02", "ahi": 2}],
         )
 
+        self.assertEqual(result["device_count"], 2)
+        self.assertEqual(result["raw"], {"ahi": 2})
+        self.assertEqual(result["ahi_min"], 2)
+
+    def test_longest_report_describes_a_night(self):
+        result = summarize([{}], [
+            {"date": "2026-12-02", "ahi": 9, "treat_minutes": 40},
+            {"date": "2026-12-02", "ahi": 2, "treat_minutes": 420},
+        ])
+
+        self.assertEqual(
+            result["raw"], {"ahi": 2, "duration_minutes": 420}
+        )
+
+    def test_equally_long_reports_are_not_guessed(self):
+        result = summarize([{}], [
+            {"date": "2026-12-02", "ahi": 9, "treat_minutes": 60},
+            {"date": "2026-12-02", "ahi": 2, "treat_minutes": 60},
+        ])
+
         self.assertEqual(result["raw"], {})
-        self.assertIsNone(result["ahi_min"])
+
+    def test_repeated_identical_report_counts_once(self):
+        report = {"date": "2026-12-02", "ahi": 2}
+        result = summarize([{}], [report, dict(report)])
+
+        self.assertEqual(result["raw"], {"ahi": 2})
+
+    def test_unreadable_old_report_does_not_hide_current_reading(self):
+        result = summarize([{}], [
+            {"date": None, "ahi": None},
+            {"date": "2026-12-02", "ahi": 2},
+        ])
+
+        self.assertEqual(result["latest_date"], "2026-12-02")
+        self.assertEqual(result["raw"], {"ahi": 2})
+        self.assertEqual(result["ahi_max"], 2)
+
+    def test_agreeing_aliases(self):
+        result = summarize(
+            [{}],
+            [{"date": "2026-12-02", "ahi": 2, "AHI": 2}],
+        )
+
+        self.assertEqual(result["raw"], {"ahi": 2})
+
+    def test_expired_login_is_renewed_once(self):
+        client, opener = self.client([
+            HTTPError(BASE_URL, 401, "expired", {}, io.BytesIO()),
+            DEV,
+            REPORT,
+        ])
+
+        result = client.poll()
+
+        check_complete(result)
+        self.assertEqual(len(opener.requests), 3)
+
+    def test_failed_polls_are_not_successes(self):
+        for code, error in (
+            (401, AuthError), (403, TransportError),
+            (429, TransportError), (500, TransportError),
+        ):
+            client, _ = self.client([
+                HTTPError(BASE_URL, code, "secret", {}, io.BytesIO())
+                for _ in range(2)
+            ])
+
+            with self.assertRaises(error) as caught:
+                check_complete(client.poll())
+
+            self.assertNotIn("secret", str(caught.exception))
+
+    def test_partial_failure_is_not_a_success(self):
+        client, _ = self.client([DEV, URLError("offline")])
+
+        with self.assertRaises(TransportError):
+            check_complete(client.poll())
+
+    def test_version_comes_from_the_manifest(self):
+        component = (
+            Path(__file__).resolve().parents[1]
+            / "custom_components/react_health"
+        )
+        manifest = json.loads((component / "manifest.json").read_text())
+
+        self.assertEqual(VERSION, manifest["version"])
+        self.assertTrue(manifest["codeowners"])
+
+        for path in component.glob("*.py"):
+            self.assertNotIn(manifest["version"], path.read_text())
 
     def test_bad_values(self):
         result = summarize(
