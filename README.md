@@ -16,6 +16,10 @@
   <a href="https://paypal.me/gigabytegrove"><img alt="Support on PayPal" src="https://img.shields.io/badge/Support-PayPal-0070BA?logo=paypal&logoColor=white"></a>
 </p>
 
+[![Join the Gigabyte Grove Discord](https://img.shields.io/badge/Discord-Join%20Our%20Community-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/6Nvbc5cjtj)
+
+**Join the Gigabyte Grove community.** Join our [official Discord community](https://discord.gg/6Nvbc5cjtj) to get faster help, connect with other users and developers, suggest features, test upcoming releases, and contribute to the development and continued support of this project.
+
 **Useful links:** [Install](#installation-and-updates) · [Supported devices](#supported-devices) · [Changelog](CHANGELOG.md) · [Releases](https://github.com/gigabytegrove/react-health-ha/releases) · [Report a problem](https://github.com/gigabytegrove/react-health-ha/issues) · [Source code](https://github.com/gigabytegrove/react-health-ha) · [Support development](https://paypal.me/gigabytegrove)
 
 > **IMPORTANT MEDICAL DISCLAIMER**
@@ -260,9 +264,3 @@ A distribution license has not yet been selected.
 ## Support Gigabyte Grove
 
 If this project is useful to you, you can support ongoing Gigabyte Grove development with an optional [PayPal donation](https://paypal.me/gigabytegrove). Donations are appreciated but never required to use this integration.
-
-## Join the Gigabyte Grove Community
-
-[![Join the Gigabyte Grove Discord](https://img.shields.io/badge/Discord-Join%20Our%20Community-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/6Nvbc5cjtj)
-
-Join our [official Discord community](https://discord.gg/6Nvbc5cjtj) to get faster help, connect with other users and developers, suggest features, test upcoming releases, and contribute to the development and continued support of this project.
